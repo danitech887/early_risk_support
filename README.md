@@ -19,6 +19,7 @@ In the first terminal, from the repository root:
 cd backend
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
+Copy-Item .env.example .env
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py generate_demo_data
@@ -112,10 +113,11 @@ instance, so keep this SQLite-backed service at one instance.
 1. Push this repository to GitHub and create a Render Blueprint deployment from
    the repository root. Render generates `SECRET_KEY` and sets the
    SQLite/artifact paths.
-2. Deploy the backend first. After Render provides its service URL, update the
-   API destination in `frontend/vercel.json` to that URL.
-3. Then create a Vercel project with the root directory set to `frontend`.
-   Its Vercel configuration forwards `/api/*` requests to the backend.
+2. Deploy the backend at `https://early-risk-support.onrender.com`. The Render
+   blueprint allows that hostname, and the frontend proxy targets its `/api/`
+   routes.
+3. Create a Vercel project with the root directory set to `frontend`. Its
+   Vercel configuration forwards `/api/*` requests to the backend.
 
 The Render and Vercel deployment is publicly reachable and has no login,
 authentication, or authorization. Use it only with the fictional sample data;

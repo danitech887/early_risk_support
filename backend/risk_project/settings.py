@@ -6,11 +6,14 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
-DEBUG = os.environ.get("DEBUG", "true").strip().lower() in {"true", "1", "yes"}
+DEBUG = os.environ.get("DEBUG", "false").strip().lower() in {"true", "1", "yes"}
 SECRET_KEY = os.environ.get("SECRET_KEY", "local-demo-only-change-before-deployment")
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",")
+    for host in os.environ.get(
+        "ALLOWED_HOSTS",
+        "localhost,127.0.0.1,testserver,early-risk-support.onrender.com",
+    ).split(",")
     if host.strip()
 ]
 CSRF_TRUSTED_ORIGINS = [
