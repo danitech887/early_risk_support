@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: learnerpulse-api
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py migrate --noinput && python manage.py prepare_demo_project && gunicorn risk_project.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /api/health/
+    disk:
+      name: learnerpulse-sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: learnerpulse-api.onrender.com
+      - key: SQLITE_PATH
+        value: /var/data/db.sqlite3
+      - key: ML_ARTIFACT_DIR
+        value: /var/data/ml_artifacts
