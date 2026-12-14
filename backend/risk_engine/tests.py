@@ -5,13 +5,52 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
 from .ml import score_cohort, train_model
 from .models import RiskAssessment, Student, StudentTermRecord, TermCohort
 from .services import FEATURE_NAMES, record_features
+
+
+@override_settings(CORS_ALLOWED_ORIGINS=["https://learnerpulse.vercel.app"])
+class CORSMiddlewareTests(TestCase):
+    def test_allowed_frontend_origin_receives_cors_header(self):
+        response = APIClient().get(
+            "/api/health/",
+            HTTP_ORIGIN="https://learnerpulse.vercel.app",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response["Access-Control-Allow-Origin"],
+            "https://learnerpulse.vercel.app",
+        )
+
+    def test_unlisted_origin_does_not_receive_cors_header(self):
+        response = APIClient().get(
+            "/api/health/",
+            HTTP_ORIGIN="https://other.example",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("Access-Control-Allow-Origin", response.headers)
+
+    def test_allowed_frontend_origin_can_preflight_json_posts(self):
+        response = APIClient().options(
+            "/api/upload/",
+            HTTP_ORIGIN="https://learnerpulse.vercel.app",
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS="content-type",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response["Access-Control-Allow-Origin"],
+            "https://learnerpulse.vercel.app",
+        )
+        self.assertIn("POST", response["Access-Control-Allow-Methods"])
 
 
 class FeatureSnapshotTests(SimpleTestCase):

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? 'https://learnerpulse.onrender.com' : '')
+).replace(/\/+$/, '');
+const apiUrl = (path) => `${API_BASE_URL}${path}`;
+
 const readApiError = async (response, fallback) => {
   const contentType = response.headers.get('content-type') || '';
   if (contentType.includes('application/json')) {
@@ -18,7 +24,7 @@ const request = async (url, options = {}) => {
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   let response;
   try {
-    response = await fetch(url, {
+    response = await fetch(apiUrl(url), {
       ...options,
       headers: {
         ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
@@ -222,7 +228,7 @@ export default function App() {
     if (!cohortId) return;
     setError('');
     try {
-      const response = await fetch(`/api/cohorts/${cohortId}/predictions.csv`);
+      const response = await fetch(apiUrl(`/api/cohorts/${cohortId}/predictions.csv`));
       if (!response.ok) {
         throw new Error(await readApiError(response, 'Could not download the prediction report.'));
       }

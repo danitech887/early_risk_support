@@ -18,5 +18,7 @@ services:
         value: learnerpulse.onrender.com,early-risk-support.onrender.com
       - key: DATABASE_URL
         sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://learnerpulse.vercel.app
       - key: ML_ARTIFACT_DIR
         value: /tmp/ml_artifacts

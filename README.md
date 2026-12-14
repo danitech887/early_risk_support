@@ -110,15 +110,19 @@ ephemeral on the free instance. The blueprint runs migrations and
 `prepare_demo_project` at service startup; the latter seeds the synthetic data
 in PostgreSQL and trains the model when its files are missing. The data remains
 in PostgreSQL, but the model may need to be retrained after a restart or deploy.
+In production, the frontend calls the Render API directly and Django allows
+requests from `https://learnerpulse.vercel.app` through CORS. Locally, Vite
+continues to proxy `/api/` requests to Django on port 8002.
 
 1. Push this repository to GitHub and create a Render Blueprint deployment from
    the repository root. Render generates `SECRET_KEY` and sets the
    temporary model-artifact path. Set `DATABASE_URL` to the PostgreSQL Internal
    Database URL in the Render dashboard.
 2. Set `ALLOWED_HOSTS` to the exact Render service hostname (without scheme).
-   The frontend proxy forwards `/api/` requests to the configured backend.
-3. Create a Vercel project with the root directory set to `frontend`. Its
-   Vercel configuration forwards `/api/*` requests to the backend.
+   `CORS_ALLOWED_ORIGINS` must contain the frontend's exact HTTPS origin.
+3. Create a Vercel project with the root directory set to `frontend`. The
+   production frontend calls the Render API directly; local development keeps
+   using Vite's `/api/` proxy.
 
 The Render and Vercel deployment is publicly reachable and has no login,
 authentication, or authorization. Use it only with the fictional sample data;
