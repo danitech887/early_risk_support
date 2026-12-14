@@ -102,19 +102,19 @@ information off any public deployment.
 
 ## Deploy the backend to Render
 
-The [Render Blueprint](./render.yaml) creates the Django API service with
-a PostgreSQL connection supplied through `DATABASE_URL`. Set that variable in
+The [Render Blueprint](./render.yaml) creates a free Django API service with a
+PostgreSQL connection supplied through `DATABASE_URL`. Set that variable in
 Render to the database's **Internal Database URL**; never commit the URL or its
-credentials. The 1 GB persistent disk stores model artifacts under `/var/data`
-so they survive restarts and deploys. The blueprint runs migrations and
-`prepare_demo_project` at service startup; the latter seeds the synthetic
-dataset and trains the model only when those files are missing. Persistent
-disks require a paid Render plan and are available to one service instance.
+credentials. Model artifacts are stored under `/tmp/ml_artifacts`, which is
+ephemeral on the free instance. The blueprint runs migrations and
+`prepare_demo_project` at service startup; the latter seeds the synthetic data
+in PostgreSQL and trains the model when its files are missing. The data remains
+in PostgreSQL, but the model may need to be retrained after a restart or deploy.
 
 1. Push this repository to GitHub and create a Render Blueprint deployment from
    the repository root. Render generates `SECRET_KEY` and sets the
-   model-artifact path. Set `DATABASE_URL` to the PostgreSQL Internal Database
-   URL in the Render dashboard.
+   temporary model-artifact path. Set `DATABASE_URL` to the PostgreSQL Internal
+   Database URL in the Render dashboard.
 2. Set `ALLOWED_HOSTS` to the exact Render service hostname (without scheme).
    The frontend proxy forwards `/api/` requests to the configured backend.
 3. Create a Vercel project with the root directory set to `frontend`. Its

@@ -6,7 +6,7 @@ from risk_engine.models import Student, TermCohort
 
 
 class Command(BaseCommand):
-    help = "Ensure the persistent demo dataset and trained model exist."
+    help = "Ensure the demo dataset and trained model exist."
 
     def handle(self, *args, **options):
         if not Student.objects.filter(is_demo=True).exists():
@@ -28,4 +28,4 @@ class Command(BaseCommand):
                 f"Trained model from {metadata['training_examples']} synthetic records."
             ))
         else:
-            self.stdout.write("Persistent demo dataset and trained model are ready.")
+            self.stdout.write("Demo dataset and trained model are ready.")
