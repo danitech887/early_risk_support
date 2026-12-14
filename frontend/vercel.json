@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://early-risk-support.onrender.com/api/:path*"
+      "destination": "https://learnerpulse.onrender.com/api/:path*"
     }
   ]
 }

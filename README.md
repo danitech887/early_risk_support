@@ -1,9 +1,9 @@
 # LearnerPulse
 
 LearnerPulse is an independent Django + React application for identifying
-students who may need academic support. It has its own SQLite database at
-`backend/db.sqlite3` and does not depend on or access data from another
-application. Locally, the frontend opens at `http://127.0.0.1:5174`.
+students who may need academic support. It uses SQLite locally and PostgreSQL
+on Render, and does not depend on or access data from another application.
+Locally, the frontend opens at `http://127.0.0.1:5174`.
 
 The generated dataset is explicitly synthetic: 120 fictional learners across
 12 ordered term cohorts (1,440 student-term records). The seeded outcome is
@@ -94,28 +94,29 @@ CSV columns (use the template's exact header names):
   and both outcome dates blank for prediction rows.
 
 Only import records you are authorized to process. Uploaded data is stored in
-the app's separate SQLite database and should be handled as sensitive student
-information. Risk predictions are estimates to support human review, never a
-diagnosis or basis for punishment. This app has no login or access control:
-anyone who can reach it can view, upload, change, or download its data.
-Keep real student information off any public deployment.
+the app's database and should be handled as sensitive student information.
+Risk predictions are estimates to support human review, never a diagnosis or
+basis for punishment. This app has no login or access control: anyone who can
+reach it can view, upload, change, or download its data. Keep real student
+information off any public deployment.
 
 ## Deploy the backend to Render
 
 The [Render Blueprint](./render.yaml) creates the Django API service with
-a 1 GB persistent disk. SQLite and the model artifacts are written under
-`/var/data`, so they survive service restarts and deploys. The blueprint runs
-migrations and `prepare_demo_project` at service startup; the latter seeds the
-synthetic dataset and trains the model only when those files are missing.
-Persistent disks require a paid Render plan and are available to one service
-instance, so keep this SQLite-backed service at one instance.
+a PostgreSQL connection supplied through `DATABASE_URL`. Set that variable in
+Render to the database's **Internal Database URL**; never commit the URL or its
+credentials. The 1 GB persistent disk stores model artifacts under `/var/data`
+so they survive restarts and deploys. The blueprint runs migrations and
+`prepare_demo_project` at service startup; the latter seeds the synthetic
+dataset and trains the model only when those files are missing. Persistent
+disks require a paid Render plan and are available to one service instance.
 
 1. Push this repository to GitHub and create a Render Blueprint deployment from
    the repository root. Render generates `SECRET_KEY` and sets the
-   SQLite/artifact paths.
-2. Deploy the backend at `https://early-risk-support.onrender.com`. The Render
-   blueprint allows that hostname, and the frontend proxy targets its `/api/`
-   routes.
+   model-artifact path. Set `DATABASE_URL` to the PostgreSQL Internal Database
+   URL in the Render dashboard.
+2. Set `ALLOWED_HOSTS` to the exact Render service hostname (without scheme).
+   The frontend proxy forwards `/api/` requests to the configured backend.
 3. Create a Vercel project with the root directory set to `frontend`. Its
    Vercel configuration forwards `/api/*` requests to the backend.
 
