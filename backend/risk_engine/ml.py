@@ -104,6 +104,7 @@ def train_model():
             learning_rate=0.045,
             max_depth=4,
             num_leaves=15,
+            n_jobs=1,
             random_state=42,
             verbosity=-1,
         )

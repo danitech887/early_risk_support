@@ -10,12 +10,16 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if not Student.objects.filter(is_demo=True).exists():
+            self.stdout.write("Creating the synthetic demo dataset...")
+            self.stdout.flush()
             call_command("generate_demo_data")
         if not TermCohort.objects.filter(is_demo=True).exists():
             raise CommandError("Demo cohort initialization did not create any cohorts.")
 
         model_path, metadata_path = artifact_paths()
         if not model_path.is_file() or not metadata_path.is_file():
+            self.stdout.write("Training the initial synthetic risk model...")
+            self.stdout.flush()
             try:
                 metadata = train_model()
             except (RuntimeError, ValueError) as exc:
